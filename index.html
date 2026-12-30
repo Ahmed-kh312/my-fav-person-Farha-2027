@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>بقالنا سوا</title>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Tajawal:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--gold:#e8c98a;--cream:#efe3c4;--ink:#6d1526;--hand:Caveat,cursive}
+*{box-sizing:border-box;margin:0;padding:0}
+html{color-scheme:dark}
+body{min-height:100vh;background:radial-gradient(circle at 50% 30%,#4a0f1c,#2b0a12) fixed;color:var(--gold);font-family:Tajawal,sans-serif;text-align:center;line-height:1.9;overflow-x:hidden}
+canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:9}
+.screen{display:none;min-height:100vh;min-height:100dvh;padding:40px 20px;flex-direction:column;align-items:center;justify-content:center;gap:26px;max-width:560px;margin:auto}
+.screen.on{display:flex;animation:in .9s ease both}
+@keyframes in{from{opacity:0;transform:translateY(20px)}}
+button,input{font:inherit;color:var(--gold);background:none;border:0;cursor:pointer}
+.pill{border:1px solid rgba(232,201,138,.55);border-radius:40px;padding:6px 30px;font:500 1.4rem var(--hand),Tajawal}
+h2{font-weight:400;font-size:2rem}
+.seal{width:68px;height:68px;flex:none;border-radius:48% 52% 50% 46%;background:radial-gradient(circle at 38% 32%,#a5263c,#6d0b1d 60%,#480512);box-shadow:0 5px 12px #0007,inset 0 0 0 8px #0002,inset 0 0 6px 10px #ffffff0d;display:grid;place-items:center;color:#e3a3ac;font-size:1.5rem}
+/* Envelope */
+#env{position:relative;width:min(330px,86vw);height:220px;margin-top:130px;perspective:900px}
+#env>*{position:absolute}
+.back{inset:0;background:#cdbb93;border-radius:8px}
+.paper{left:22px;right:22px;top:12px;height:200px;background:var(--cream);border:8px dotted #fff8e6;border-radius:12px;z-index:1;transition:transform 1.2s .7s}
+.front{inset:0;z-index:2;background:linear-gradient(#f3ead3,#e3d4ae);clip-path:polygon(0 0,50% 58%,100% 0,100% 100%,0 100%);border-radius:8px}
+.flap{left:0;right:0;top:0;height:62%;z-index:3;background:linear-gradient(#f8f0dc,#e9dbb8);clip-path:polygon(0 0,100% 0,50% 100%);transform-origin:top;transition:transform .7s,z-index 0s .35s;filter:drop-shadow(0 4px 4px #0004)}
+#env .seal{left:calc(50% - 34px);top:102px;z-index:4;transition:opacity .4s}
+#env.open .flap{transform:rotateX(180deg);z-index:0}
+#env.open .seal{opacity:0}
+#env .hello{left:8px;right:8px;bottom:6px;z-index:4;color:var(--ink);font:700 1.7rem var(--hand);pointer-events:none;transition:opacity .4s}
+#env.open .hello{opacity:0}
+#env.open .paper{transform:translateY(-135px)}
+#form{display:flex;width:240px;border-bottom:1px solid var(--gold);direction:ltr}
+#pass{flex:1;min-width:0;text-align:center;font:1.6rem var(--hand);letter-spacing:6px;outline:0}
+#form button{font-size:1.4rem;padding:0 8px}
+.shake{animation:shake .45s}
+@keyframes shake{25%,75%{transform:translateX(-10px)}50%{transform:translateX(10px)}}
+#error{min-height:1.9em;color:#ffb3ba}
+/* Lace letter */
+.lace{position:relative;width:100%;max-width:370px;padding:16px;background:radial-gradient(circle,#4a0f1c33 2px,transparent 3px) 0 0/12px 12px,#f7eed8;border:7px dotted #f7eed8;border-radius:18px;box-shadow:0 20px 40px #0008}
+.lace div{background:var(--cream);color:var(--ink);padding:28px 18px;white-space:pre-line}
+.lace h1{font:700 2.6rem var(--hand),Tajawal;margin-bottom:12px}
+.deco{position:absolute;font-size:3rem}
+/* Card stack */
+#stack{position:relative;isolation:isolate;width:min(280px,74vw);aspect-ratio:4/5;touch-action:pan-y;cursor:pointer}
+.card{position:absolute;inset:0;border-radius:16px;overflow:hidden;background:#1f070d;border:2px solid var(--gold);box-shadow:0 14px 30px #0008;transition:transform .45s,opacity .45s}
+.card img{width:100%;height:100%;object-fit:cover;pointer-events:none}
+.card p:empty{display:none}
+.card p{position:absolute;bottom:0;left:0;right:0;padding:24px 8px 8px;background:linear-gradient(transparent,#000a);color:#fff}
+.small{font:1.2rem var(--hand),Tajawal;opacity:.75}
+/* Counter */
+.boxes{display:flex;gap:10px;direction:ltr;width:100%;max-width:380px}
+.boxes div{flex:1;border:1px solid #e8c98a55;border-radius:14px;padding:6px 0;background:#0002}
+.boxes b{display:block;font:700 2rem var(--hand);font-variant-numeric:tabular-nums}
+.boxes span{font:1rem var(--hand),Tajawal;opacity:.7}
+.wish{font:700 2.6rem var(--hand),Tajawal}
+.wish i{display:inline-block;font-style:normal;color:#e0344f;animation:beat 1.4s infinite}
+@keyframes beat{20%{transform:scale(1.25)}40%{transform:scale(1)}}
+/* Dates chat */
+.chat{width:100%;max-width:370px;display:flex;flex-direction:column;gap:8px;margin-top:-8px}
+.chat time{align-self:center;font:700 1.3rem var(--hand);direction:ltr;opacity:.8;margin-top:14px}
+.chat p{align-self:flex-start;max-width:86%;background:var(--cream);color:var(--ink);text-align:right;padding:10px 16px 6px;border-radius:20px 4px 20px 20px;box-shadow:0 8px 18px #0006;font-weight:500}
+.chat p::after{content:"✓✓";display:block;text-align:left;direction:ltr;font-size:.75rem;line-height:1.4;color:#b3364d}
+.chat p.forever{align-self:center;text-align:center;background:#0003;color:var(--gold);border:1px solid #e8c98a88;border-radius:22px;max-width:100%;padding:8px 24px 16px;margin-top:22px}
+.chat p.forever::after{content:none}
+.chat .forever b{display:block;font:400 4rem/1.2 serif;animation:beat 2.4s infinite}
+/* Surprise */
+.answers{display:flex;gap:16px;justify-content:center}
+.answers button{min-width:120px;padding:10px 20px;border-radius:40px;font-size:1.4rem;color:#fff;box-shadow:0 8px 18px #0006}
+#yes{background:#1f8f4e}
+#no{background:#c22d3e}
+#retry{min-height:1.9em;color:#ffb3ba;font-size:1.3rem}
+.love{font-size:1.5rem;font-weight:500;max-width:340px}
+#reel{position:relative;flex:none;width:min(300px,80vw);aspect-ratio:9/16;border:2px solid var(--gold);border-radius:22px;overflow:hidden;background:#1f070d;box-shadow:0 20px 40px #0008}
+.slide{position:absolute;inset:0;opacity:0;transition:opacity .3s}
+.slide.on{opacity:1}
+.slide img{position:absolute;inset:0;width:100%;height:100%}
+.slide .bg{object-fit:cover;filter:blur(18px) brightness(.55);transform:scale(1.15)}
+.slide .fg{object-fit:contain;transform:scale(1);transition:transform 1.1s ease-out}
+.slide.on .fg{transform:scale(1.09)}
+#bar{position:absolute;top:10px;left:12px;right:12px;height:3px;background:#fff4;border-radius:3px;z-index:2;direction:ltr}
+#fill{display:block;height:100%;width:0;background:#fff}
+#music{position:fixed;bottom:16px;left:16px;z-index:10;width:46px;height:46px;border:1px solid #e8c98a66;border-radius:50%;background:#2b0a12cc}
+[hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="sky"></canvas>
+
+<section class="screen on" id="gate">
+  <div id="env"><div class="back"></div><div class="paper"></div><div class="front"></div><div class="flap"></div><button class="seal" id="seal">♥</button><span class="hello" data-t="envelopeText" dir="ltr"></span></div>
+  <form id="form"><input id="pass" type="password" inputmode="numeric" autocomplete="off"><button>→</button></form>
+  <p id="error" role="alert"></p>
+</section>
+
+<section class="screen" id="letter">
+  <article class="lace"><span class="deco" style="top:-24px;left:-6px">🌿🍒</span><div><h1 data-t="letterTitle" dir="auto"></h1><p data-t="letter"></p></div><span class="deco" style="bottom:-20px;right:-6px">🎄</span></article>
+  <button class="pill" id="next" data-t="memoriesButton" dir="auto"></button>
+</section>
+
+<section class="screen" id="main">
+  <h2 data-t="memoriesTitle"></h2>
+  <div id="stack"></div>
+  <div class="small" dir="ltr"><div id="num"></div><div data-t="swipeHint"></div></div>
+  <div class="seal">♥</div>
+  <h2 data-t="datesTitle"></h2>
+  <div class="chat" id="chat"></div>
+  <div class="seal">♥</div>
+  <h2 data-t="counterTitle"></h2>
+  <div class="boxes"><div><b id="d"></b><span data-t="days"></span></div><div><b id="h"></b><span data-t="hours"></span></div><div><b id="m"></b><span data-t="mins"></span></div><div><b id="s"></b><span data-t="secs"></span></div></div>
+  <div><p class="small" data-t="since" dir="auto"></p><p data-t="counterLine"></p></div>
+  <div class="seal" style="margin-top:50px">♥</div>
+  <p class="wish" dir="ltr"><span data-t="wish"></span> <i>♥</i></p>
+  <button class="pill" id="surprise" data-t="surpriseButton"></button>
+  <button class="pill" id="again" data-t="againButton" dir="auto"></button>
+</section>
+<section class="screen" id="quiz">
+  <div class="seal">♥</div>
+  <h2 id="question" aria-live="polite"></h2>
+  <div class="answers"><button id="yes" data-t="yes"></button><button id="no" data-t="no"></button></div>
+  <p id="retry" role="alert"></p>
+</section>
+
+<section class="screen" id="finale">
+  <p class="love" data-t="finalMessage"></p>
+  <div id="reel"><div id="bar"><i id="fill"></i></div></div>
+  <button class="pill" id="replay" data-t="replayButton"></button>
+  <button class="pill" id="home" data-t="againButton" dir="auto"></button>
+</section>
+<button id="music" hidden>♪</button>
+
+<script>
+/* ===== CONFIG: غيّر أي حاجة من هنا بس ===== */
+const CONFIG = {
+  password: "1252026",
+  startDate: "2026-05-12T00:00:00",
+  envelopeText: "happy new year ya farha",
+  letterTitle: "my fav person",
+  letter: `سنة جديدة بتبدأ وبجد عايز اقولك ان انا مبسوط اننا سوا وبوجودك ديما ونفضل نعيش مع بعض تفاصيل كتير حلوة ونعمل ذكريات أحلى من كل اللي فات. ❤️
+يمكن مش عارف السنة دي مخبيالنا إيه بس عارف إني عايز أعيشها معاكي،
+وأكون سبب ديما في ضحكتك ،
+وأفضل دايمًا معاكي
+كل سنة وإنتِ احلي حاجه حصلتلي وكل سنة وإنتِ اقرب شخص ليا
+بحبك اوي ويارب كل السنين الجاية نبدأها ديما واحنا سوا. ❤️
+انا بحبك يا فرحه ❤️`,
+  memoriesButton: "Our memories →",
+  memoriesTitle: "ذكرياتنا سوا",
+  swipeHint: "tap or swipe",
+  photos: [
+    { file: "1.jpg", caption: "" },
+    { file: "2.jpg", caption: "" },
+    { file: "3.jpg", caption: "" },
+    { file: "4.jpg", caption: "" },
+    { file: "5.jpg", caption: "" },
+    { file: "6.jpg", caption: "" },
+    { file: "7.jpg", caption: "" },
+    { file: "8.jpg", caption: "" },
+    { file: "9.jpg", caption: "" },
+    { file: "10.jpg", caption: "" },
+    { file: "11.jpg", caption: "" },
+    { file: "12.jpg", caption: "" },
+    { file: "13.jpg", caption: "" },
+    { file: "14.jpg", caption: "" },
+    { file: "15.jpg", caption: "" },
+    { file: "16.jpg", caption: "" },
+    { file: "17.jpg", caption: "" }
+  ],
+  datesTitle: "تواريخ مش هنساها",
+  dates: [
+    { date: "13 · 2 · 2026", text: "أول مرة شوفتك فيها.. يوم عدّى عادي على الدنيا كلها، إلا عليا أنا 🤍" },
+    { date: "12 · 5 · 2026", text: "أول خروجة لينا.. ومن يومها وأنا نفسي كل خروجاتي تبقى معاكي ❤️" }
+  ],
+  forever: "طول ما إحنا عايشين، تواريخنا مكمّلة",
+  counterTitle: "بقالنا سوا",
+  days: "DAYS", hours: "HOURS", mins: "MINS", secs: "SECS",
+  since: "since 12 May 2026",
+  counterLine: "وكل ثانية بتعدي بنبقى أحلى سوا",
+  wish: "happy new year",
+  againButton: "↺ Read it again",
+  surpriseButton: "لسه فيه مفاجأة 🎁",
+  questions: ["بتحبيني؟", "انتي متأكدة؟"],
+  yes: "أيوه", no: "لأ",
+  tryAgain: "حاولي مرة تانية 🙈",
+  finalMessage: "وأنا هفضل معاكي وبحبك دايمًا، طول حياتي ومن كل قلبي ❤️",
+  replayButton: "▶ شوفيه تاني",
+  wrongPassword: "كلمة السر غلط",
+  music: "song.mp3"   // اختياري: حط أغنية بالاسم ده جنب الملف
+};
+
+const $ = id => document.getElementById(id);
+document.querySelectorAll("[data-t]").forEach(e => e.textContent = CONFIG[e.dataset.t]);
+const show = id => { document.querySelectorAll(".screen").forEach(s => s.classList.toggle("on", s.id === id)); scrollTo(0,0); };
+
+/* Music button appears only if the song file exists */
+const song = new Audio(CONFIG.music); song.loop = true;
+song.oncanplay = song.onplay = () => $("music").hidden = false;
+$("music").onclick = () => song.paused ? song.play() : song.pause();
+/* Try to play on load; if the browser blocks it, start on the first tap or key */
+const events = ["click", "touchend", "keydown"];
+function startSong() {
+  song.play().then(() => events.forEach(n => removeEventListener(n, startSong))).catch(() => {});
+}
+events.forEach(n => addEventListener(n, startSong));
+startSong();
+
+
+/* Envelope + password */
+let opening = false;
+function open() {
+  if (opening) return; opening = true;
+  song.play().catch(() => {});
+  $("env").classList.add("open");
+  $("form").style.visibility = "hidden";
+  setTimeout(() => show("letter"), 2300);
+}
+$("seal").onclick = () => $("pass").focus();
+$("form").onsubmit = e => {
+  e.preventDefault();
+  const v = $("pass").value.trim().replace(/[٠-٩]/g, c => c.charCodeAt(0) - 1632);
+  if (v === CONFIG.password) {
+    $("pass").blur(); $("error").textContent = ""; open();
+  } else {
+    $("error").textContent = CONFIG.wrongPassword;
+    $("form").classList.remove("shake"); void $("form").offsetWidth; $("form").classList.add("shake");
+  }
+};
+$("next").onclick = () => show("main");
+$("again").onclick = () => { opening = false; $("env").classList.remove("open"); $("form").style.visibility = ""; $("pass").value = ""; show("gate"); };
+
+/* Photo card stack */
+let top_ = 0, x0 = null;
+const cards = CONFIG.photos.map(p => {
+  const c = document.createElement("div"), i = new Image(), t = document.createElement("p");
+  c.className = "card"; i.src = p.file; i.alt = t.textContent = p.caption;
+  c.append(i, t); $("stack").append(c); return c;
+});
+function layout() {
+  const n = cards.length, tilt = [0, -7, 6, -3];
+  cards.forEach((c, i) => {
+    const k = (i - top_ + n) % n;
+    c.style.zIndex = n - k;
+    c.style.transform = `translateX(${tilt[k % 4] * 3}px) rotate(${tilt[k % 4]}deg)`;
+  });
+  $("num").textContent = `${top_ + 1} / ${n}`;
+}
+const move = step => { top_ = (top_ + step + cards.length) % cards.length; layout(); };
+$("stack").onpointerdown = e => x0 = e.clientX;
+$("stack").onpointerup = e => { if (x0 !== null) move(e.clientX - x0 > 40 ? -1 : 1); x0 = null; };
+$("stack").onpointercancel = () => x0 = null;
+layout();
+
+/* Dates as messages */
+const add = (tag, text, cls = "") => { const e = document.createElement(tag); e.textContent = text; e.className = cls; $("chat").append(e); return e; };
+CONFIG.dates.forEach(d => { add("time", d.date); add("p", d.text); });
+const last = add("p", "", "forever"), inf = document.createElement("b");
+inf.textContent = "∞"; last.append(inf, CONFIG.forever);
+
+/* Live counter */
+const start = new Date(CONFIG.startDate);
+function tick() {
+  const t = Math.max(0, Math.floor((Date.now() - start) / 1000));
+  $("d").textContent = Math.floor(t / 86400);
+  $("h").textContent = Math.floor(t / 3600) % 24;
+  $("m").textContent = Math.floor(t / 60) % 60;
+  $("s").textContent = t % 60;
+}
+tick(); setInterval(tick, 1000);
+
+/* Surprise: questions, then a 10 second reel */
+let q = 0, reelTimer = null;
+const ask = () => $("question").textContent = CONFIG.questions[q];
+const slides = CONFIG.photos.map(p => {
+  const d = document.createElement("div"); d.className = "slide";
+  for (const cls of ["bg", "fg"]) { const i = new Image(); i.src = p.file; i.className = cls; i.alt = ""; d.append(i); }
+  $("reel").append(d); return d;
+});
+function playReel() {
+  clearInterval(reelTimer);
+  const t0 = performance.now(), length = 10000;
+  const step = () => {
+    const done = Math.min((performance.now() - t0) / length, 1);
+    const now = Math.min(Math.floor(done * slides.length), slides.length - 1);
+    slides.forEach((s, i) => s.classList.toggle("on", i === now));
+    $("fill").style.width = done * 100 + "%";
+    if (done === 1) clearInterval(reelTimer);
+  };
+  step(); reelTimer = setInterval(step, 50);
+}
+$("surprise").onclick = () => { q = 0; ask(); $("retry").textContent = ""; show("quiz"); };
+$("yes").onclick = () => {
+  $("retry").textContent = "";
+  if (++q < CONFIG.questions.length) return ask();
+  show("finale"); song.play().catch(() => {}); playReel();
+};
+$("no").onclick = () => { q = 0; ask(); $("retry").textContent = CONFIG.tryAgain; };
+$("replay").onclick = playReel;
+$("home").onclick = () => { clearInterval(reelTimer); $("again").click(); };
+
+/* Snow */
+const cv = $("sky"), x = cv.getContext("2d"), still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const flakes = Array.from({length: 60}, () => [Math.random(), Math.random(), Math.random() * 2 + .8]);
+const stars = Array.from({length: 22}, () => [Math.random(), Math.random(), Math.random() * 12 + 10, Math.random() * 6]);
+function snow(time) {
+  if (cv.width !== innerWidth || cv.height !== innerHeight) { cv.width = innerWidth; cv.height = innerHeight; }
+  x.clearRect(0, 0, cv.width, cv.height);
+  x.fillStyle = "#fff9";
+  for (const f of flakes) {
+    if (!still) f[1] = (f[1] + f[2] * .0004) % 1;
+    x.beginPath();
+    x.arc(f[0] * cv.width + Math.sin(time / 1200 + f[2] * 9) * 12, f[1] * cv.height, f[2], 0, 7);
+    x.fill();
+  }
+  x.textAlign = "center"; x.textBaseline = "middle";
+  for (const f of stars) {
+    if (!still) f[1] = (f[1] + f[2] * .00006) % 1;
+    x.save();
+    x.translate(f[0] * cv.width + Math.sin(time / 1500 + f[3]) * 18, f[1] * (cv.height + 40) - 20);
+    x.rotate(still ? f[3] : f[3] + time / 2500);
+    x.font = f[2] + "px serif";
+    x.fillText("\u2744\uFE0E", 0, 0);
+    x.restore();
+  }
+  if (!still) requestAnimationFrame(snow);
+}
+snow(0);
+</script>
+</body>
+</html>
